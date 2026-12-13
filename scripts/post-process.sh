@@ -198,12 +198,18 @@ if [ "${VCODEC}" = "hevc" ]; then
   TAG_ARGS=(-tag:v hvc1)
 fi
 
+# AVPlayer plays every enabled audio track at once when the source marks several as default.
+DEFAULT_AUDIO=$(ffprobe -v error -select_streams a -show_entries stream=index:stream_tags=language -of csv=p=0 "${VIDEO_FILE}" 2>/dev/null \
+  | grep -n -m1 -iE ',(ger|deu|de)$' | cut -d: -f1 || true)
+DEFAULT_AUDIO=$(( ${DEFAULT_AUDIO:-1} - 1 ))
+
 if ffmpeg -y -i "${VIDEO_FILE}" \
     -c:v copy ${TAG_ARGS[@]+"${TAG_ARGS[@]}"} \
     -c:a aac -ac 2 -b:a 256k \
     -threads "${THREADS}" \
     -map 0:v:0 \
     -map 0:a \
+    -disposition:a 0 -disposition:a:${DEFAULT_AUDIO} default \
     -movflags +faststart \
     -loglevel warning \
     "${STREAM_FILE}" 2>&1; then

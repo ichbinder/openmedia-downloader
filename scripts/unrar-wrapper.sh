@@ -39,7 +39,8 @@ case "${CMD}" in
           OVERWRITE="-aoa"  # overwrite all
           ;;
         -o-)
-          OVERWRITE="-aos"  # skip existing (closest to unrar's -o-)
+          # SABnzbd sends -o- -or; skipping kept a half-unpacked file as the result, renaming keeps the full one
+          OVERWRITE="-aou"
           ;;
         -ai|-idp|-idc|-idq|-y)
           # Ignore: -ai (ignore file attributes), -idp (disable percentage),
@@ -86,7 +87,13 @@ case "${CMD}" in
     fi
 
     echo "[7zz-rar] Extracting with ${THREADS} threads: $(basename "${ARCHIVE}")"
-    exec /usr/local/bin/7zz-rar "${SEVENZ_ARGS[@]}"
+    /usr/local/bin/7zz-rar "${SEVENZ_ARGS[@]}"
+    STATUS=$?
+    # SABnzbd ignores the exit code and only fails an unpack on unrar-style lines like this one.
+    if [ "${STATUS}" -ne 0 ]; then
+      echo "ERROR: 7zz-rar exited with code ${STATUS}"
+    fi
+    exit "${STATUS}"
     ;;
 
   l|lt|la)
