@@ -86,7 +86,13 @@ case "${CMD}" in
     fi
 
     echo "[7zz-rar] Extracting with ${THREADS} threads: $(basename "${ARCHIVE}")"
-    exec /usr/local/bin/7zz-rar "${SEVENZ_ARGS[@]}"
+    /usr/local/bin/7zz-rar "${SEVENZ_ARGS[@]}"
+    STATUS=$?
+    # SABnzbd ignores the exit code and only fails an unpack on unrar-style lines like this one.
+    if [ "${STATUS}" -ne 0 ]; then
+      echo "ERROR: 7zz-rar exited with code ${STATUS}"
+    fi
+    exit "${STATUS}"
     ;;
 
   l|lt|la)
