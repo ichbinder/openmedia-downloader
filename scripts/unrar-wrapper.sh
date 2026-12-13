@@ -39,7 +39,8 @@ case "${CMD}" in
           OVERWRITE="-aoa"  # overwrite all
           ;;
         -o-)
-          OVERWRITE="-aos"  # skip existing (closest to unrar's -o-)
+          # SABnzbd sends -o- -or; skipping kept a half-unpacked file as the result, renaming keeps the full one
+          OVERWRITE="-aou"
           ;;
         -ai|-idp|-idc|-idq|-y)
           # Ignore: -ai (ignore file attributes), -idp (disable percentage),
